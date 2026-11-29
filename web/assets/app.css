@@ -1,0 +1,380 @@
+/* poof · terminal shell: header, scrolling log, pinned prompt. palette: amber phosphor on warm near-black.
+   chrome is mono (lilex), answer prose is atkinson hyperlegible next (built so similar letters never blur together). all fonts are served from this site. */
+@font-face{font-family:"Lilex";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/lilex-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Lilex";font-weight:600;font-style:normal;font-display:swap;src:url(fonts/lilex-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible Next";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/atkinson-next-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible Next";font-weight:400;font-style:italic;font-display:swap;src:url(fonts/atkinson-next-400-italic.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible Next";font-weight:600;font-style:normal;font-display:swap;src:url(fonts/atkinson-next-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Lilex";font-weight:700;font-style:normal;font-display:swap;src:url(fonts/lilex-700-normal.woff2) format("woff2")}
+
+:root{
+  --bg:#121211; --panel:#1a1a18; --fg:#e6e3dc; --dim:#8e8a80; --faint:#2a2926; --accent:var(--acc-d); --err:#e8806e;
+  --hl-kw:var(--acc-d); --hl-str:#a5e07a; --hl-num:#ff9f7a; --hl-fn:#6ec6ff; --hl-com:#8a857a; --hl-type:#5ee0c6;
+  --mono: "Lilex", "IBM Plex Mono", ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, "Liberation Mono", monospace;
+  --code: var(--mono);
+  --sans: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
+
+  /* golden ratio system, phi = 1.618.
+     /size steps the base by phi^(1/3) ≈ 1.174, so each step is clearly visible.
+     type inside the ui moves in quarter steps of phi, spacing in whole steps. rem = base. */
+  --base: 14px;
+  --t-2: 0.786;  /* phi^-1/2 */
+  --t-1: 0.886;  /* phi^-1/4 */
+  --t1:  1.128;  /* phi^1/4  */
+  --t2:  1.272;  /* phi^1/2  */
+  --s-3: 0.236rem; --s-2: 0.382rem; --s-1: 0.618rem; --s0: 1rem; --s1: 1.618rem; --s2: 2.618rem;
+  --lh: 1.618;       /* prose and ui */
+  --lh-code: 1.434;  /* phi^3/4 */
+  --fs: calc(1rem * var(--t1));
+  --col: 760px;
+  --gl: max(16px, env(safe-area-inset-left, 0px));
+  --gr: max(16px, env(safe-area-inset-right, 0px));
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#f3f3f0; --panel:#e8e8e3; --fg:#1c1b18; --dim:#64605a; --faint:#d9d8d1; --accent:var(--acc-l); --err:#b0392a;
+    --hl-kw:var(--acc-l); --hl-str:#3d7420; --hl-num:#b0421d; --hl-fn:#0a62a8; --hl-com:#64605a; --hl-type:#0a7560;
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"]{
+  --bg:#f3f3f0; --panel:#e8e8e3; --fg:#1c1b18; --dim:#64605a; --faint:#d9d8d1; --accent:var(--acc-l); --err:#b0392a;
+  --hl-kw:var(--acc-l); --hl-str:#3d7420; --hl-num:#b0421d; --hl-fn:#0a62a8; --hl-com:#64605a; --hl-type:#0a7560;
+  color-scheme: light;
+}
+/* accent palettes, /color. saturated, and each pair still passes 4.5:1 on its theme's background and panels. */
+:root{--acc-d:#ffb02e; --acc-l:#9a5800}                                   /* amber (default) */
+:root[data-color="mint"]{--acc-d:#5fe08a; --acc-l:#16773a}
+:root[data-color="sky"]{--acc-d:#45c4ff; --acc-l:#0a62a8}
+:root[data-color="rose"]{--acc-d:#ff6f91; --acc-l:#c0254f}
+:root[data-color="mono"]{--acc-d:#f5f2ea; --acc-l:#1c1b18}
+:root[data-size="xs"]{--base:10.2px}
+:root[data-size="s"]{--base:11.9px}
+:root[data-size="l"]{--base:16.4px}
+:root[data-size="xl"]{--base:19.3px}
+:root[data-width="narrow"]{--col:620px}
+:root[data-width="wide"]{--col:1000px;--prose:96ch}
+:root[data-width="wider"]{--col:1280px;--prose:none}
+:root[data-width="full"]{--col:100%;--prose:none}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}   /* flex/inline-flex rules must not un-hide elements */
+html,body{height:100%;margin:0}
+html{font-size:var(--base);font-family:var(--mono)}
+/* one indent for every row under a question: the width of "> " in the root mono font. a plain 2ch would be measured
+   in each element's own font, so the larger sans answer sat further right than the question and the smaller meta line. */
+:root{--ind:1.2rem;--ind:2rch}
+body{background:var(--bg);color:var(--fg);font:1rem/var(--lh) var(--mono);display:flex;flex-direction:column;
+  font-variant-ligatures:none}   /* lilex ligatures turn ### and -> into glyphs; a terminal shows characters as typed */
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:1px dashed var(--accent);outline-offset:2px}
+::selection{background:color-mix(in srgb, var(--accent) 35%, transparent)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+noscript p{margin:var(--s2) auto;max-width:var(--col);padding:0 var(--gr) 0 var(--gl);color:var(--dim)}
+
+/* header */
+header{display:flex;justify-content:space-between;align-items:center;gap:var(--s0);
+  padding:calc(var(--s-1) + env(safe-area-inset-top, 0px)) var(--gr) var(--s-1) var(--gl);border-bottom:1px solid var(--faint)}
+.brand{color:var(--accent);font-weight:700}
+.brand span{color:var(--dim);font-weight:400}
+.tools{display:flex;align-items:center;gap:var(--s1);white-space:nowrap}
+.net{color:var(--err);font-size:calc(1rem * var(--t-1))}
+.chip{display:inline-flex;align-items:center;gap:var(--s-1);padding:2px 0;color:var(--fg);font-size:calc(1rem * var(--t-1));text-decoration:none}
+.chip .k{color:var(--dim)}
+.chip:hover,.chip:hover .k{color:var(--accent)}
+.fund{position:relative;font-variant-numeric:tabular-nums}
+.fund::after{content:attr(data-tip);position:absolute;top:calc(100% + var(--s-1));right:0;z-index:30;padding:var(--s-2) var(--s-1);border-radius:4px;
+  background:var(--panel);border:1px solid var(--faint);color:var(--fg);font-size:calc(1rem * var(--t-1));white-space:nowrap;
+  visibility:hidden;pointer-events:none}
+.fund:hover::after,.fund:focus-visible::after{visibility:visible;transition:visibility 0s .3s}
+.meter{white-space:pre;letter-spacing:-.02em;font-variant-ligatures:none}   /* lilex would merge >--- into an arrow */
+.meter .br,.meter .off{color:var(--dim)}
+.meter .on{color:var(--accent)}
+.meter .gl{color:var(--fg)}
+.meter .short{display:none}
+
+/* log */
+main{flex:1;overflow-y:auto;padding:var(--s1) var(--gr) var(--s2) var(--gl);scroll-padding-bottom:var(--s2)}
+#log{max-width:var(--col);margin:0 auto;display:flex;flex-direction:column;gap:var(--s1)}
+.turn,.cmd{display:flex;flex-direction:column;gap:var(--s-1);min-width:0}
+/* every block (question or command) is split from the previous one by a dashed rule */
+#log > * + *{border-top:1px dashed var(--faint);padding-top:var(--s1)}
+.cmd .echo{color:var(--dim);white-space:pre-wrap;overflow-wrap:anywhere}
+.cmd .echo::before{content:"$ "}
+.cmd .sys{padding-left:var(--ind)}
+.q{color:var(--accent);white-space:pre-wrap;overflow-wrap:anywhere;padding-left:var(--ind);text-indent:calc(-1 * var(--ind))}
+.q::before{content:"> ";color:var(--dim)}
+.q.fu::before{content:"> ↳ ";color:var(--dim)}
+.q .tag{color:var(--dim);font-size:calc(1rem * var(--t-1))}
+.sys{color:var(--dim);white-space:pre-wrap}
+.sys b{color:var(--fg);font-weight:400}
+/* /poof: label and value columns, a heading per section, lists wrap inside their column */
+.info{color:var(--fg);padding-left:var(--ind);display:flex;flex-direction:column;gap:var(--s-3)}
+.info .title b{color:var(--accent);font-weight:700}
+.info .sub,.info .d,.info .k{color:var(--dim)}
+.info .grid{display:grid;grid-template-columns:minmax(10ch,max-content) minmax(0,1fr);column-gap:var(--s1);row-gap:var(--s-3);margin-top:var(--s-1)}
+.info .h{grid-column:1 / -1;color:var(--accent);margin-top:var(--s-1);font-size:calc(1rem * var(--t-1));letter-spacing:.04em}
+.info .k{white-space:nowrap}
+.info .v{min-width:0;overflow-wrap:anywhere}
+.info .v.wide{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:var(--s-3) var(--s1)}
+.info .v.full{grid-column:1 / -1}
+.info .pair{white-space:nowrap}
+.info .pair .m{color:var(--dim);display:inline-block;min-width:7ch}
+.info b{font-weight:400;color:var(--fg)}
+.cmd .info{padding-left:var(--ind)}
+.status{color:var(--dim);font-family:var(--mono);font-size:1rem}
+.cursor{display:inline-block;width:.55em;height:1.1em;background:var(--accent);vertical-align:text-bottom;margin-left:2px;animation:blink 1.06s steps(1) infinite}
+@keyframes blink{50%{visibility:hidden}}
+.spin{display:inline-block;width:1ch;color:var(--accent)}
+.spin::before{content:"⠋";animation:spin .8s steps(1) infinite}
+@keyframes spin{0%{content:"⠋"}10%{content:"⠙"}20%{content:"⠹"}30%{content:"⠸"}40%{content:"⠼"}50%{content:"⠴"}60%{content:"⠦"}70%{content:"⠧"}80%{content:"⠇"}90%{content:"⠏"}}
+
+/* answer prose */
+.a{font-family:var(--sans);font-size:var(--fs);line-height:var(--lh);min-width:0;overflow-wrap:anywhere;padding-left:var(--ind)}
+.a > :first-child{margin-top:0}
+.a > :last-child{margin-bottom:0}
+.a p{margin:0 0 var(--s-1)}
+/* prose keeps a ~70 character line, the comfortable reading range; code and tables keep the full column */
+/* the prose line cap grows with /width: ~70 characters by default, none for wider and full */
+.a p,.a li,.a blockquote,.a h1,.a h2,.a h3,.a h4{max-width:var(--prose,70ch)}
+.a h1,.a h2,.a h3,.a h4,.a h5,.a h6{font-family:var(--mono);font-size:1em;font-weight:700;margin:var(--s1) 0 var(--s-2);color:var(--fg)}
+.a h1,.a h2{font-size:calc(1em * var(--t1))}
+.a strong{font-weight:600}
+.a em{font-style:italic}
+.a del{color:var(--dim)}
+.a a{color:var(--accent);text-underline-offset:2px}
+.a ul,.a ol{margin:0 0 var(--s-1);padding-left:var(--s1)}
+.a li{margin:var(--s-3) 0}
+.a li::marker{color:var(--dim)}
+.a li > p{margin:var(--s-3) 0}
+.a ul ul,.a ol ol,.a ul ol,.a ol ul{margin:var(--s-3) 0}
+.a li.task{list-style:none;margin-left:calc(-1 * var(--s0))}
+.a .box{font-family:var(--mono);color:var(--dim)}
+.a .box.on{color:var(--accent)}
+.a blockquote{margin:0 0 var(--s-1);padding:var(--s-2) 0 var(--s-2) var(--s0);border-left:2px solid var(--faint);color:var(--dim)}
+.a blockquote > :last-child,.a li > :last-child{margin-bottom:0}
+.a blockquote > :first-child{margin-top:0}
+.a hr{border:0;border-top:1px solid var(--faint);margin:var(--s1) 0}
+.a :not(pre) > code{font-family:var(--code);font-size:calc(1em * var(--t-1));background:var(--panel);border:1px solid var(--faint);padding:.05em .35em;border-radius:4px}
+.cite{color:var(--accent);text-decoration:none;font-family:var(--mono);font-size:calc(1em * var(--t-2));line-height:1;vertical-align:baseline;margin:0 .1em;white-space:nowrap}
+.a a.cite{text-decoration:none}
+.cite:hover,.a a.cite:hover{text-decoration:underline}
+/* /commands inside answers: same look as typed commands, click to put them in the prompt */
+.cmdref{font-family:var(--mono);font-size:.92em;color:var(--accent);padding:0 .1em;border-radius:3px}
+.cmdref:hover{text-decoration:underline;text-underline-offset:3px}
+
+/* tables */
+.tablewrap{overflow-x:auto;margin:0 0 var(--s-1);border:1px solid var(--faint);border-radius:6px}
+.a table{border-collapse:collapse;width:100%;font-size:calc(1em * var(--t-1));font-variant-numeric:tabular-nums}
+.a th,.a td{text-align:left;padding:var(--s-2) var(--s-1);border-bottom:1px solid var(--faint);vertical-align:top}
+.a th[align="center"],.a td[align="center"]{text-align:center}
+.a th[align="right"],.a td[align="right"]{text-align:right}
+.a th{font-family:var(--mono);font-weight:600;color:var(--dim);background:var(--panel)}
+.a tr:last-child td{border-bottom:0}
+
+/* code blocks */
+.code{margin:0 0 var(--s-1);border:1px solid var(--faint);border-radius:6px;background:var(--panel);overflow:hidden}
+.codebar{display:flex;justify-content:space-between;align-items:center;gap:var(--s0);padding:var(--s-3) var(--s-1);border-bottom:1px solid var(--faint);
+  font-family:var(--mono);font-size:calc(1rem * var(--t-1));color:var(--dim)}
+.codebar .acts{display:flex;gap:var(--s0)}
+.codebar button:hover{color:var(--fg)}
+.code pre{margin:0;padding:var(--s-1) var(--s0);overflow-x:auto;font-family:var(--code);font-size:1rem;line-height:var(--lh-code);tab-size:4;white-space:pre;
+  font-variant-ligatures:none}
+.code.collapsed pre{max-height:calc(1rem * var(--lh-code) * 20 + var(--s-1) * 2);overflow-y:hidden;
+  -webkit-mask-image:linear-gradient(#000 75%, transparent);mask-image:linear-gradient(#000 75%, transparent)}
+.code pre code{font:inherit;background:none;border:0;padding:0}
+/* learn-mode diagrams sit straight on the page: no box, no border; the source opens below on request */
+.code.as-diagram{border:0;background:transparent;overflow:visible}
+.code.as-diagram .codebar{display:none}
+.diagram{padding:var(--s-1) 0;overflow-x:auto;text-align:center}
+.diagram svg{max-width:100%;height:auto}
+.diagram-acts{display:flex;justify-content:center;gap:var(--s1);font-family:var(--mono);font-size:calc(1rem * var(--t-1));color:var(--dim)}
+.diagram-acts button:hover{color:var(--fg)}
+.code.as-diagram pre{display:none;margin-top:var(--s-1);background:var(--panel);border:1px solid var(--faint);border-radius:6px}
+.code.as-diagram.show-source pre{display:block}
+.code.as-diagram.show-source .diagram{display:none}
+.hljs-keyword,.hljs-selector-tag,.hljs-meta .hljs-keyword{color:var(--hl-kw)}
+.hljs-string,.hljs-regexp,.hljs-addition,.hljs-attribute{color:var(--hl-str)}
+.hljs-number,.hljs-literal,.hljs-symbol,.hljs-bullet{color:var(--hl-num)}
+.hljs-title,.hljs-title.function_,.hljs-section,.hljs-name{color:var(--hl-fn)}
+.hljs-type,.hljs-built_in,.hljs-title.class_,.hljs-attr,.hljs-variable.language_{color:var(--hl-type)}
+.hljs-comment,.hljs-quote,.hljs-meta{color:var(--hl-com);font-style:italic}
+.hljs-deletion{color:var(--err)}
+
+/* sources + meta */
+.src{display:flex;flex-wrap:wrap;gap:var(--s-3) var(--s1);color:var(--dim);font-size:calc(1rem * var(--t-1));padding-left:var(--ind)}
+.src a{text-decoration:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.src a:hover{color:var(--fg);text-decoration:underline}
+.src .t{color:var(--fg);opacity:.75}
+.src .age{opacity:.7}
+.meta{color:var(--dim);font-size:calc(1rem * var(--t-1));padding-left:var(--ind);font-variant-numeric:tabular-nums}
+.meta button{color:var(--dim);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}
+.meta button:hover{color:var(--fg)}
+.meta .arr{color:var(--accent)}
+.meta .who{color:var(--fg);display:inline-block;white-space:pre;transition:opacity .45s ease}
+.meta .who.fading{opacity:0}
+@media (prefers-reduced-motion:reduce){ .meta .who{transition:none} }
+.meta .spin{width:1ch}
+.err{color:var(--err);font-family:var(--mono);font-size:1rem;font-variant-numeric:tabular-nums}
+
+/* prompt */
+form{border-top:1px solid var(--faint);padding:var(--s-1) var(--gr) calc(var(--s-1) + env(safe-area-inset-bottom, 0px)) var(--gl)}
+.prompt{max-width:var(--col);margin:0 auto;display:flex;gap:var(--s-1);align-items:flex-start}
+/* the prompt label uses the textarea's exact size, line height and padding so both sit on one baseline */
+.prompt label{color:var(--dim);font-size:calc(1rem * var(--t1));line-height:var(--lh);padding:4px 0}
+.prompt:focus-within label{color:var(--accent)}
+.prompt label{white-space:nowrap}
+.pmode{color:var(--accent)}
+#q{flex:1;min-width:0;resize:none;background:transparent;border:0;outline:0;color:var(--fg);font:inherit;font-size:calc(1rem * var(--t1));line-height:var(--lh);
+  caret-color:var(--accent);padding:4px 0;max-height:200px}
+#q::placeholder{color:var(--dim)}
+/* ios safari zooms into inputs under 16px; keep touch devices at 16px or more */
+@media (pointer:coarse){ #q,.prompt label{font-size:max(16px, calc(1rem * var(--t1)))} }
+.hint{color:var(--dim);font-size:calc(1rem * var(--t-1));white-space:nowrap;padding-top:6px}
+#ts{max-width:var(--col);margin:0 auto}
+#ts:not(:empty){margin-bottom:var(--s-1)}
+.suggest{max-width:var(--col);margin:0 auto var(--s-1);display:flex;flex-direction:column;font-size:calc(1rem * var(--t-1))}
+.suggest .opt{display:grid;grid-template-columns:2ch 12ch minmax(0,max-content) minmax(0,1fr);column-gap:2ch;padding:1px 0;color:var(--dim);cursor:pointer;min-width:0;align-items:baseline}
+.suggest .opt > :nth-child(1){grid-column:2}
+.suggest .opt:not(:has(.o)) .d{grid-column:3 / 5}
+.suggest .opt::before{content:"  ";white-space:pre;grid-column:1;grid-row:1}
+.suggest .n{color:var(--fg);min-width:12ch}
+.suggest .d{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.suggest .o{color:var(--fg);opacity:.7;min-width:0;max-width:44ch;overflow-wrap:anywhere}
+.suggest .opt[aria-selected="true"]::before{content:"› ";color:var(--accent)}
+.suggest .opt[aria-selected="true"] .n{color:var(--accent)}
+.suggest .tip{color:var(--dim);font-size:calc(1rem * var(--t-2));padding-top:4px;padding-left:var(--ind)}
+
+@media (max-width:560px){
+  .hint,.brand span,.suggest .d{display:none}
+  .meter .long{display:none}
+  .meter .short{display:inline}
+}
+@media (prefers-reduced-motion:reduce){
+  .cursor,.spin::before{animation:none}
+}
+
+
+
+/* a picture the answer placed inline (![caption](img:N)) */
+.a figure.inimg{margin:var(--s0) 0;max-width:min(32rem,100%)}
+.a figure.inimg img{width:auto;max-width:100%;max-height:20rem;object-fit:contain;border-radius:6px;background:var(--panel);display:block}
+.a figure.inimg figcaption{color:var(--dim);font-family:var(--mono);font-size:calc(1rem * var(--t-2));margin-top:4px}
+
+/* zoom view: one picture large, on a dark veil. terminal-quiet controls */
+.imgrid img,.thumbs img,.a figure.inimg img{cursor:zoom-in}
+.zoom{position:fixed;inset:0;z-index:50;background:color-mix(in srgb,#000 82%,transparent);display:flex;align-items:center;justify-content:center;gap:var(--s-1);padding:16px}
+.zoom figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px;max-width:min(92vw,1200px);flex:1 1 auto;min-width:0;cursor:zoom-out}
+.zoom img{width:auto;max-width:100%;max-height:82vh;object-fit:contain;border-radius:6px;background:#111;cursor:default}
+.zoom figcaption{font-family:var(--mono);font-size:calc(1rem * var(--t-1));color:#cfcabd;text-align:center;max-width:100%;overflow-wrap:anywhere}
+.zoom figcaption a{color:var(--acc-d)}
+.zoom .zn{color:#8d887c}
+.zoom button{background:none;border:0;color:#e8e4da;font:inherit;font-size:1.8rem;line-height:1;padding:8px 12px;cursor:pointer;opacity:.75}
+.zoom button:hover,.zoom button:focus-visible{opacity:1}
+.zoom .zx{position:absolute;top:8px;right:12px}
+@media (max-width:640px){.zoom{padding:8px}.zoom .zp,.zoom .zf{position:absolute;bottom:12px}.zoom .zp{left:12px}.zoom .zf{right:12px}}
+@media (prefers-reduced-motion:no-preference){.zoom{animation:zfade .12s ease-out}@keyframes zfade{from{opacity:0}}}
+
+/* source pictures (news thumbnails, the image search strip): small, dimmed and numbered, so they read as sources,
+   not as part of the answer. the answer's own pictures (figure.inimg) stay large and say which number they are. */
+.thumbs,.imgrid{display:flex;align-items:center;gap:6px;padding-left:var(--ind);overflow-x:auto;scrollbar-width:none}
+.thumbs::-webkit-scrollbar,.imgrid::-webkit-scrollbar{display:none}
+.thumbs a,.imgrid a{position:relative;flex:0 0 auto;display:block;width:4.25rem;height:3.2rem;border-radius:4px;overflow:hidden;
+  outline:1px solid var(--faint);outline-offset:-1px;opacity:.72;transition:opacity .12s}
+.thumbs a:hover,.imgrid a:hover,.thumbs a:focus-visible,.imgrid a:focus-visible{opacity:1}
+.thumbs img,.imgrid img{width:100%;height:100%;object-fit:cover;display:block;background:var(--panel)}
+.thumbs .num,.imgrid .num{position:absolute;left:3px;bottom:3px;font-family:var(--mono);font-size:10px;line-height:1;padding:2px 4px;
+  border-radius:3px;background:color-mix(in srgb,#000 65%,transparent);color:#e8e4da}
+
+/* zoom caption: source site, size, n/m. nothing else */
+.zoom figcaption{display:flex;gap:1.5ch;justify-content:center;flex-wrap:wrap}
+.zoom .zs{color:#8d887c;font-variant-numeric:tabular-nums}
+
+/* follow-up chip over the prompt, and a mark on the answer being followed */
+.ctx{max-width:var(--col);margin:0 auto var(--s-1);display:flex;align-items:baseline;gap:1ch;color:var(--dim);font-size:calc(1rem * var(--t-1));min-width:0}
+.ctx .ck{color:var(--accent);white-space:nowrap}
+.ctx .cq{color:var(--fg);opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
+.ctx button{color:var(--dim);font-size:1.15em;line-height:1;padding:0 4px}
+.ctx button:hover{color:var(--fg)}
+.turn.following > .q::before{color:var(--accent)}
+.meta button[data-act="follow"]{color:var(--accent);text-decoration-color:color-mix(in srgb,var(--accent) 40%,transparent)}
+
+/* touch: tap targets at least ~32px tall without changing the look */
+@media (pointer:coarse){
+  .meta{line-height:2.2}
+  .meta button{padding:6px 2px;margin:-6px 0}
+  .ctx button{padding:6px 10px;margin:-6px -6px -6px 0}
+  .thumbs a,.imgrid a{opacity:.85}
+}
+@media (max-width:560px){
+  .a p,.a li{max-width:none}
+  .a figure.inimg{max-width:100%}
+  .a figure.inimg img{max-height:16rem}
+  .code pre{padding:var(--s-1) var(--s-1)}
+  .zoom figcaption{font-size:calc(1rem * var(--t-2))}
+}
+.meta .st,.meta .acts{white-space:nowrap}
+@media (max-width:560px){.meta .st{white-space:normal}.meta .acts{display:inline-block}}
+/* until a picture arrives: a quiet box of about the right size, caption hidden, so text doesn't jump much */
+.a figure.inimg:not(.ld) img{width:min(100%,22rem);aspect-ratio:4/3;max-height:16rem}
+.a figure.inimg:not(.ld) figcaption{visibility:hidden}
+@media (prefers-reduced-motion:no-preference){.a figure.inimg:not(.ld) img{animation:ph 1.4s ease-in-out infinite alternate}@keyframes ph{to{opacity:.55}}}
+.a figure.inimg figcaption{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:640px){.zoom{background:color-mix(in srgb,#000 93%,transparent)}}
+
+/* send / stop: a plain word, like the footer buttons */
+.go{flex:0 0 auto;align-self:center;padding:4px 2px;color:var(--dim);font-family:var(--mono);font-size:calc(1rem * var(--t-1));
+  text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}
+.go:hover,.prompt:focus-within .go{color:var(--fg)}
+.go.stop{color:var(--accent);text-decoration-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+@media (pointer:fine){.go:not(.stop){display:none}}   /* keyboards have enter; stop still shows */
+@media (pointer:coarse){.go{padding:10px 4px;margin:-6px 0}}
+.prompt label{cursor:pointer}
+
+/* ↓ latest */
+form{position:relative}
+.jump{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);z-index:5;padding:4px 12px;border-radius:999px;
+  background:var(--panel);border:1px solid var(--faint);color:var(--fg);font-size:calc(1rem * var(--t-1));box-shadow:0 2px 10px rgb(0 0 0 / .18)}
+.jump:hover{color:var(--accent)}
+
+/* waiting: seconds count */
+.status .el{color:var(--dim);opacity:.7;font-variant-numeric:tabular-nums}
+
+/* first-visit examples: plain text over the prompt, dotted underline, like the rest of the terminal */
+.examples{max-width:var(--col);margin:0 auto var(--s-1);color:var(--dim);font-size:calc(1rem * var(--t-1));line-height:1.9}
+.examples .k{color:var(--dim)}
+.examples .sep{color:var(--faint)}
+.examples button{color:var(--fg);opacity:.85;text-decoration:underline dotted;text-decoration-color:var(--dim);text-underline-offset:4px}
+.examples button:hover,.examples button:focus-visible{color:var(--accent);opacity:1;text-decoration-color:var(--accent)}
+.src .free{color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:3px;padding:0 4px;font-size:.85em}
+
+/* question actions: copy · edit, right side of the question line, visible on hover (always, faintly, on touch) */
+.q .qa{float:right;margin-left:2ch;text-indent:0;color:var(--dim);font-size:calc(1rem * var(--t-1));opacity:0;transition:opacity .12s}
+.q .qa button{color:var(--dim);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}
+.q .qa button:hover{color:var(--fg)}
+.turn:hover .q .qa,.q .qa:focus-within{opacity:1}
+@media (hover:none){.q .qa{opacity:.6}}
+@media (prefers-reduced-motion:reduce){.q .qa{transition:none}}
+
+/* welcome */
+.welcome{white-space:normal;display:flex;flex-direction:column;gap:2px}
+.welcome span span{display:inline}
+.welcome .wb{color:var(--accent);font-weight:700}
+@media (max-width:560px){.welcome .wide-only{display:none}}
+@media (max-width:560px){.tools{gap:var(--s-1)}.chip{gap:6px}}
+@media (max-width:560px){.examples .k{display:none}}
+/* phones: all four examples in a 2×2 grid, each cut to one line */
+@media (max-width:560px){
+  .examples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:2ch;row-gap:4px}
+  .examples .sep{display:none}
+  .examples button{text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+}
+/* touch screens: copy · edit get their own small line under the question, right-aligned, instead of floating in the text */
+@media (hover:none),(max-width:560px){
+  .q .qa{float:none;display:block;text-align:right;margin:2px 0 0;opacity:.7;line-height:1.6}
+  .q .qa button{padding:4px 2px}
+}
+.a th,.a td{overflow-wrap:normal;word-break:normal}   /* table cells keep whole words; the table scrolls sideways instead */
+@media (hover:none),(max-width:560px){.q .qa{margin-top:0;line-height:1.3}}

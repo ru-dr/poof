@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>poof · free models</title>
+<style>
+/* report: one column, mono labels, readable sans prose. matches poof's palette. */
+:root{
+  --bg:#0f1014; --panel:#17181e; --fg:#e3e1ea; --dim:#8e8b9e; --faint:#272732; --accent:#b9a3f0;
+  --good:#9fd6a8; --warn:#f0b37e; --bad:#f29191;
+  --mono: ui-monospace, "Lilex", "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light){
+  :root{ --bg:#f8f7f4; --panel:#efedf3; --fg:#1f1d26; --dim:#6c6880; --faint:#e2dfe8; --accent:#5f43b8;
+         --good:#2f7a3a; --warn:#a3561a; --bad:#b3261e; color-scheme: light; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.618 var(--sans)}
+main{max-width:980px;margin:0 auto;padding:40px 16px 80px}
+h1,h2,h3{font-family:var(--mono);font-weight:700;line-height:1.3;margin:0}
+h1{font-size:26px;color:var(--accent)}
+h2{font-size:17px;margin-top:44px;padding-top:20px;border-top:1px dashed var(--faint)}
+h3{font-size:14px;margin-top:22px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
+p,ul{margin:10px 0;max-width:72ch}
+li{margin:4px 0}
+.sub{color:var(--dim);font-family:var(--mono);font-size:13px;margin-top:6px}
+code{font-family:var(--mono);font-size:.88em;background:var(--panel);border:1px solid var(--faint);padding:.05em .35em;border-radius:4px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:20px}
+.card{background:var(--panel);border:1px solid var(--faint);border-radius:8px;padding:14px 16px}
+.card .k{font-family:var(--mono);font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
+.card .v{font-family:var(--mono);font-size:22px;font-weight:700;margin-top:4px}
+.card .n{color:var(--dim);font-size:13px;margin-top:2px}
+.wrap{overflow-x:auto;margin-top:14px;border:1px solid var(--faint);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--faint);vertical-align:top;white-space:nowrap}
+td.wrapok{white-space:normal;min-width:220px}
+th{font-family:var(--mono);font-weight:600;font-size:12px;color:var(--dim);background:var(--panel);text-transform:uppercase;letter-spacing:.04em}
+tr:last-child td{border-bottom:0}
+td.num{text-align:right}
+.m{font-family:var(--mono);font-size:12.5px}
+.pill{display:inline-block;font-family:var(--mono);font-size:11.5px;padding:3px 10px;border-radius:999px;border:1px solid currentColor;line-height:1.3}
+.good{color:var(--good)} .warn{color:var(--warn)} .bad{color:var(--bad)} .dim{color:var(--dim)}
+.bar{display:inline-block;height:8px;background:var(--accent);border-radius:2px;vertical-align:middle;margin-right:8px}
+.note{background:var(--panel);border:1px solid var(--faint);padding:14px 16px;border-radius:8px;margin-top:20px;max-width:none}
+.note b{color:var(--warn)}
+.chain{font-family:var(--mono);font-size:13px;line-height:2}
+.chain b{color:var(--accent);display:inline-block;min-width:14ch;font-weight:600}
+.chain span{color:var(--dim)}
+footer{margin-top:50px;color:var(--dim);font-size:13px}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+
+<h1>free models for poof</h1>
+<div class="sub">tested 26 nov 2026 against the live workers ai api · prices from the workers ai model catalog</div>
+
+<div class="cards">
+  <div class="card"><div class="k">free allowance</div><div class="v">10,000</div><div class="n">neurons per day, shared by every workers ai model</div></div>
+  <div class="card"><div class="k">best per job</div><div class="v">3 models</div><div class="n">qwen3.8 for code and deep, gemma-4 for long reading, glm-4.7-flash for quick</div></div>
+  <div class="card"><div class="k">free answers / day</div><div class="v">80 – 400</div><div class="n">depends on the model; ~3k tokens in, 400 out</div></div>
+  <div class="card"><div class="k">after the allowance</div><div class="v">$0.011</div><div class="n">per 1,000 neurons, needs workers paid ($5/mo)</div></div>
+</div>
+
+<h2>how "free" works on workers ai</h2>
+<ul>
+  <li>No model is free without limit. Every account gets <b>10,000 neurons a day</b>, reset daily, used up by whichever models you call.</li>
+  <li>Each model has a price per million tokens. 1,000 neurons cost $0.011, so a model's price sets how many answers fit in the free 10,000.</li>
+  <li>Some models are marked <b>paid only</b>: the api refuses them on the free plan even when you have neurons left.</li>
+  <li>Reasoning models spend extra tokens "thinking". Turning thinking off (<code>#nothink</code>) or down (<code>#low</code>) made them 5 to 7 times cheaper in tests.</li>
+</ul>
+
+<h2>tested on your account</h2>
+<p>Each model answered the same cited question. "Per answer" estimates a typical poof answer: about 3,000 tokens of sources in, 400 tokens out.</p>
+<div class="wrap"><table>
+<thead><tr><th>model</th><th>free plan</th><th>$ / M in · out</th><th class="num">neurons / answer</th><th>free answers / day</th><th class="num">test time</th><th>cited [1]</th><th>notes</th></tr></thead>
+<tbody>
+<tr><td class="m">glm-4.7-flash <span class="dim">#nothink</span></td><td><span class="pill good">yes</span></td><td>0.06 · 0.40</td><td class="num">~31</td><td><span class="bar" style="width:64px"></span>~320</td><td class="num">0.9s</td><td class="good">yes</td><td class="wrapok">Best all-round. Without <code>#nothink</code> it thinks for 300+ tokens and returns nothing.</td></tr>
+<tr><td class="m">gemma-4-26b-a4b-it <span class="dim">#nothink</span></td><td><span class="pill good">yes</span></td><td>0.05 · 0.30</td><td class="num">~25</td><td><span class="bar" style="width:80px"></span>~400</td><td class="num">3.0s</td><td class="good">yes</td><td class="wrapok">Cheapest priced model and 256k context. Slower. Thinks by default, so <code>#nothink</code> is required.</td></tr>
+<tr><td class="m">granite-4.0-h-micro</td><td><span class="pill good">yes</span></td><td class="dim">not listed</td><td class="num">tiny</td><td class="dim">many</td><td class="num">1.9s</td><td class="good">yes</td><td class="wrapok">0.6 neurons on the short test. Small model, fine as a cheap fallback.</td></tr>
+<tr><td class="m">gpt-oss-20b <span class="dim">#low</span></td><td><span class="pill good">yes</span></td><td>0.20 · 0.30</td><td class="num">~65</td><td><span class="bar" style="width:30px"></span>~150</td><td class="num">0.6s</td><td class="warn">no</td><td class="wrapok">Fastest. Skipped the citation in the test, so it's a code fallback, not a first choice.</td></tr>
+<tr><td class="m">llama-4-scout-17b-16e</td><td><span class="pill good">yes</span></td><td>0.27 · 0.85</td><td class="num">~105</td><td><span class="bar" style="width:19px"></span>~95</td><td class="num">1.2s</td><td class="dim">—</td><td class="wrapok">No reasoning, 131k context. Good for many pages or one long page.</td></tr>
+<tr><td class="m">mistral-small-3.1-24b</td><td><span class="pill good">yes</span></td><td>0.35 · 0.56</td><td class="num">~116</td><td><span class="bar" style="width:17px"></span>~86</td><td class="num">1.0s</td><td class="good">yes</td><td class="wrapok">Solid and quick. Mid-price fallback.</td></tr>
+<tr><td class="m">gpt-oss-120b <span class="dim">#low</span></td><td><span class="pill good">yes</span></td><td>0.35 · 0.75</td><td class="num">~123</td><td><span class="bar" style="width:16px"></span>~80</td><td class="num">1.3s</td><td class="dim">—</td><td class="wrapok">Strongest free model. Wrote clean code and tables in the end-to-end test (6–7s for long answers).</td></tr>
+<tr><td class="m">qwen3.8-27b</td><td><span class="pill warn">yes, costly</span></td><td>0.05 – 0.45 · 3.20</td><td class="num">~130+</td><td><span class="bar" style="width:15px"></span>~40–75</td><td class="num">2.2s</td><td class="dim">—</td><td class="wrapok">Output price is 4–10× the others. The catalog and the docs page disagree on the input price. Not used.</td></tr>
+<tr><td class="m">llama-3.1-8b-instruct-fast</td><td><span class="pill good">yes</span></td><td class="dim">not listed</td><td class="num">small</td><td class="dim">many</td><td class="num">—</td><td class="dim">—</td><td class="wrapok">Answered fine but no longer appears in the catalog; may be retired soon. Kept as the last fallback.</td></tr>
+</tbody></table></div>
+
+<h3>refused on your account</h3>
+<div class="wrap"><table>
+<thead><tr><th>model</th><th>status</th><th>what the api said</th></tr></thead>
+<tbody>
+<tr><td class="m">glm-5.3</td><td><span class="pill bad">paid only</span></td><td>not available on the workers free plan</td></tr>
+<tr><td class="m">deepseek-v4.1-flash-1017</td><td><span class="pill bad">paid only</span></td><td>not available on the workers free plan</td></tr>
+<tr><td class="m">inkling-2-small</td><td><span class="pill bad">paid only</span></td><td>not available on the workers free plan</td></tr>
+<tr><td class="m">apertus-v1.5-8b</td><td><span class="pill bad">no access</span></td><td>this account is not allowed to access the model</td></tr>
+<tr><td class="m">kimi-k2.7-code</td><td><span class="pill bad">retired</span></td><td>deprecated on 2026-11-20</td></tr>
+</tbody></table></div>
+
+<h2>other free tiers</h2>
+<p>From public comparisons, not tested. Limits change often; check each provider's own page before relying on them.</p>
+<div class="wrap"><table>
+<thead><tr><th>provider</th><th>free models</th><th>reported limits</th><th>catch</th></tr></thead>
+<tbody>
+<tr><td>Groq</td><td class="m">gpt-oss-120b, gpt-oss-20b, qwen3.8-27b</td><td>30 req/min, 1,000 req/day, 200k tokens/day</td><td class="wrapok">Very fast. Llama is reportedly no longer on the free plan.</td></tr>
+<tr><td>Google Gemini</td><td class="m">flash, flash-lite</td><td>set per project, see ai studio</td><td class="wrapok"><b class="warn">Free-tier prompts may be used to improve Google's products.</b> That conflicts with poof's privacy promise; use a paid key or say so in /privacy.</td></tr>
+<tr><td>OpenRouter</td><td class="m">14 :free models (checked via api)</td><td>20 req/min, 50 req/day (1,000/day after a one-time $10 top-up)</td><td class="wrapok">Best free one for poof: <b>gemma-4-31b-it:free</b>. Free models only run if you allow providers that may log prompts in OpenRouter's privacy settings; say so in /privacy if you use it.</td></tr>
+<tr><td>Cerebras</td><td class="m">gpt-oss-120b, qwen3.8-27b</td><td>sources disagree</td><td class="wrapok">One source says permanent free tier, another says a $5 card-backed trial only.</td></tr>
+</tbody></table></div>
+
+<h2>openrouter free models</h2>
+<p>Listed from OpenRouter's public model api. 14 are free; the useful ones for poof:</p>
+<div class="wrap"><table>
+<thead><tr><th>model</th><th>context</th><th>benchmark</th><th>verdict</th></tr></thead>
+<tbody>
+<tr><td class="m">google/gemma-4-31b-it:free</td><td>262k</td><td>Artificial Analysis 39 (older index); bigger sibling of gemma-4-26b</td><td class="wrapok"><span class="pill good">added</span> fallback after workers ai in every mode</td></tr>
+<tr><td class="m">openrouter/free</td><td>200k</td><td>random free model per request</td><td class="wrapok"><span class="pill warn">last resort</span> quality varies call to call</td></tr>
+<tr><td class="m">google/gemma-4-26b-a4b-it:free</td><td>262k</td><td>same model poof already runs on workers ai</td><td class="wrapok"><span class="pill dim">skip</span> duplicate</td></tr>
+<tr><td class="m">nvidia/nemotron-3-ultra-550b-a55b:free</td><td>1M</td><td>~12 on the current Artificial Analysis index, same as gpt-oss-120b</td><td class="wrapok"><span class="pill dim">skip</span> huge, slow, no better</td></tr>
+<tr><td class="m">nvidia/nemotron-3.5-super / lightning, ernie-5.5-flash, ling-3.2-flash, particle-1, flint, lfm-3-1.7b, nemotron-nano-omni</td><td>256k–1M</td><td>no reliable benchmarks found</td><td class="wrapok"><span class="pill dim">untested</span></td></tr>
+</tbody></table></div>
+
+<h2>benchmarks by job</h2>
+<p>Public scores, checked against a live poof-style test on your account. Benchmark sites use different index versions, so compare numbers only within a row.</p>
+<div class="wrap"><table>
+<thead><tr><th>job</th><th>what matters</th><th>leader</th><th>evidence</th></tr></thead>
+<tbody>
+<tr><td>code, deep</td><td>reasoning, correct code</td><td class="m">qwen3.8-27b</td><td class="wrapok">Artificial Analysis index: qwen3.8 27b (medium) <b>28</b> vs gpt-oss-120b (high) <b>12</b>. Aggregators agree on coding. Costly: ~60 neurons for a 200-token answer.</td></tr>
+<tr><td>code, runner-up</td><td>competitive coding</td><td class="m">gemma-4-26b-a4b</td><td class="wrapok">LiveCodeBench v6 <b>77.1</b>, Codeforces Elo 1718. GLM-4.7-Flash reports 64 on the same test. ~10× cheaper than qwen.</td></tr>
+<tr><td>reading many pages</td><td>long context, following instructions</td><td class="m">gemma-4-26b-a4b</td><td class="wrapok">RULER at 32k <b>97.3</b>, IFEval <b>98.5</b>, 256k context window. Llama 4 Scout scores far lower on current indexes (~6.5).</td></tr>
+<tr><td>quick answers</td><td>speed, citing sources</td><td class="m">glm-4.7-flash</td><td class="wrapok">Fastest in tests (0.9–1.4s) and cited correctly every time. Artificial Analysis puts it just below gemma-4 overall, so gemma-4 is its fallback.</td></tr>
+<tr><td>dropped</td><td></td><td class="m">llama-4-scout, mistral-small-3.1, granite-micro</td><td class="wrapok">Older or much weaker on current benchmarks. Scout and granite stay only as late fallbacks; mistral-small is removed.</td></tr>
+</tbody></table></div>
+<div class="note"><b>caveat:</b> benchmark numbers for these models come partly from third-party aggregators and use different settings (thinking on or off). In one live test, qwen3.8 with thinking fully off wrote Go with an unused import, which would not compile, so poof runs it with low reasoning instead.</div>
+
+<h2>what poof uses now</h2>
+<p>Chains live in <code>poof.yaml</code> (updated 29 nov 2026). Each mode leads with the best model for its job, whatever provider runs it; the runner-up comes next, then the rest. A lead that is silent for 8s, thinks for 25s without answering, or is rate limited gives way to the next model. "or" = OpenRouter.</p>
+<div class="chain">
+<div><b>quick, raw</b> qwen3.8-27b, thinking off (gpqa 81.8 non-thinking; bench 0.49s, judge 5/5) <span>→</span> gemma-4 · glm-4.7-flash <span>→</span> other no-think models <span>→</span> thinking models as a last resort</div>
+<div><b>code</b> deepseek-v4-flash on gonka (livecodebench 91.6) <span>→</span> qwen3.8-27b, low thinking (90.3) <span>→</span> gpt-oss-120b and the rest</div>
+<div><b>answers with sources, books</b> glm-5.3-flash on gonka (gpqa 91.2, lmarena 1471.7) <span>→</span> qwen3.8-27b <span>→</span> the rest</div>
+<div><b>deep</b> or ernie-5.5-flash (aa index 31.3) <span>→</span> glm-5.3-flash <span>→</span> qwen3.8-27b <span>→</span> the rest</div>
+<div><b>learn</b> or nemotron-3-ultra (ifbench 81.4) <span>→</span> same model on kilo <span>→</span> qwen3.8-27b <span>→</span> the rest</div>
+<div><b>news, read, forum, papers</b> glm-5.3-flash (aa-lcr 80.0) <span>→</span> qwen3.8-27b <span>→</span> the rest</div>
+</div>
+<p class="dim">Free limits to watch: OpenRouter's 50 requests a day are shared by deep and learn; Gonka is a monthly grant. When either runs out, the runner-up answers. Rate limits show in <code>/api/stats</code> under <code>rate_limits</code>.</p>
+
+<h2>what it means at 10k users</h2>
+<ul>
+  <li>10k users a month is about <b>6,700 questions a day</b>. The free neurons cover roughly <b>100–300</b> of them.</li>
+  <li>Adding a Groq free key covers up to about <b>1,000 more a day</b>.</li>
+  <li>The rest needs paid neurons: about <b>$0.0003–$0.0014 per answer</b>, or roughly <b>$40–$150 a month</b> at full traffic, less with the 10-minute answer cache.</li>
+  <li>Cheapest mix: glm-4.7-flash and gemma-4 for most answers, gpt-oss-120b only for code and deep.</li>
+</ul>
+
+<div class="note"><b>token:</b> the test token used for this report is in the chat history. Revoke it in the Cloudflare dashboard once testing is done, and keep the real one only in <code>deploy/.env</code>.</div>
+
+<footer>
+sources ·
+<a href="https://developers.cloudflare.com/workers-ai/models/">workers ai model catalog</a> ·
+<a href="https://developers.cloudflare.com/workers-ai/platform/pricing/">workers ai pricing</a> ·
+<a href="https://openrouter.ai/blog/tutorials/free-llm-apis-compared/">openrouter: free llm apis compared</a> ·
+<a href="https://plugsky.com/free-llm-api">plugsky: free llm api limits (nov 2026)</a> ·
+<a href="https://continuumcode.ai/guides/free-llm-api/">continuumcode: free llm api catches</a> ·
+<a href="https://grokified.com/blog/free-llm-api">grokified: 9 free tiers</a> ·
+<a href="https://artificialanalysis.ai/models/comparisons/qwen3-8-27b-medium-vs-gpt-oss-120b">artificial analysis: qwen3.8 27b vs gpt-oss-120b</a> ·
+<a href="https://artificialanalysis.ai/articles/gemma-4-everything-you-need-to-know">artificial analysis: gemma 4</a> ·
+<a href="https://artificialanalysis.ai/models/comparisons/glm-4-7-flash-vs-gpt-oss-120b">artificial analysis: glm-4.7-flash vs gpt-oss-120b</a> ·
+<a href="https://arxiv.org/html/2607.02770v1">gemma 4 technical report</a> ·
+<a href="https://www.datalearner.com/en/ai-models/pretrained-models/glm-4-7-flash/analysis">datalearner: glm-4.7-flash</a> ·
+<a href="https://huggingface.co/ibm-granite/granite-4.0-h-micro">granite-4.0-h-micro model card</a>
+</footer>
+</main>
+</body>
+</html>

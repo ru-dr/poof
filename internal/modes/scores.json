@@ -1,0 +1,324 @@
+{
+  "updated": "2026-11-27",
+  "note": "Scores 0-100. aa_intelligence = Artificial Analysis Intelligence Index v5.0.2 (new scale: frontier ~30s, many older models unscored -> null); aa_coding: AA no longer publishes a per-model Coding Index in page data -> null for all. gpqa = GPQA Diamond, livecodebench, ifeval_or_ifbench = IFBench, long_context = AA-LCR, all from AA model-page embedded data unless 'variant' says vendor card. lmarena_elo = LMArena text 'overall' rating from lmarena-ai/leaderboard-dataset (latest, published 2026-11-22). Most AA headline numbers are for reasoning-on variants; ':non-reasoning'/':non-thinking' keys are extra entries for the reasoning-off variant. Vendor-card numbers are self-reported and not strictly comparable.",
+  "models": {
+    "openai/gpt-oss-20b": {
+      "aa_intelligence": null,
+      "aa_coding": null,
+      "gpqa": 61.1,
+      "livecodebench": 65.2,
+      "ifeval_or_ifbench": 57.8,
+      "long_context": 31.0,
+      "lmarena_elo": 1287.6,
+      "context_tokens": 131072,
+      "variant": "AA 'gpt-oss-20b (Low)' reasoning effort; ifeval_or_ifbench=IFBench; long_context=AA-LCR; AA index (v5) not reported for this model; LMArena 'gpt-oss-20b' (effort unspecified)",
+      "sources": [
+        "https://artificialanalysis.ai/models/gpt-oss-20b",
+        "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset"
+      ]
+    },
+    "openai/gpt-oss-120b": {
+      "aa_intelligence": 3.82,
+      "aa_coding": null,
+      "gpqa": 78.2,
+      "livecodebench": 87.8,
+      "ifeval_or_ifbench": 69.0,
+      "long_context": 52.0,
+      "lmarena_elo": 1365.4,
+      "context_tokens": 131072,
+      "variant": "AA 'gpt-oss-120b (High)'; Low effort on AA: GPQA 67.2, LCB 70.7, IFBench 58.3, LCR 46; LMArena 'gpt-oss-120b'",
+      "sources": [
+        "https://artificialanalysis.ai/models/gpt-oss-120b",
+        "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset"
+      ]
+    },
+    "google/gemma-4-26b-a4b-it": {
+      "aa_intelligence": 3.97,
+      "aa_coding": null,
+      "gpqa": 79.2,
+      "livecodebench": null,
+      "ifeval_or_ifbench": 72.4,
+      "long_context": 65.7,
+      "lmarena_elo": 1434.2,
+      "context_tokens": 256000,
+      "variant": "AA 'Gemma 4 26B A4B (Reasoning)'; see :non-reasoning entry; LMArena 'Gemma 4 26B A4B'",
+      "sources": [
+        "https://artificialanalysis.ai/models/gemma-4-26b-a4b",
+        "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset"
+      ]
+    },
+    "google/gemma-4-26b-a4b-it:non-reasoning": {
+      "aa_intelligence": null,
+      "aa_coding": null,
+      "gpqa": 71.4,
+      "livecodebench": null,
+      "ifeval_or_ifbench": 45.4,
+      "long_context": 42.3,
+      "lmarena_elo": null,
+      "context_tokens": 256000,
+      "variant": "AA 'Gemma 4 26B A4B (Non-reasoning)'",
+      "sources": [
+        "https://artificialanalysis.ai/models/gemma-4-26b-a4b"
+      ]
+    },
+    "google/gemma-4-31b-it": {
+      "aa_intelligence": 4.38,
+      "aa_coding": null,
+      "gpqa": 85.7,
+      "livecodebench": null,
+      "ifeval_or_ifbench": 75.6,
+      "long_context": 69.7,
+      "lmarena_elo": 1442.9,
+      "context_tokens": 256000,
+      "variant": "AA 'Gemma 4 31B (Reasoning)'; see :non-reasoning entry; LMArena 'Gemma 4 31B'",
+      "sources": [
+        "https://artificialanalysis.ai/models/gemma-4-31b",
+        "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset"
+      ]
+    },
+    "google/gemma-4-31b-it:non-reasoning": {
+      "aa_intelligence": null,
+      "aa_coding": null,
+      "gpqa": 76.3,
+      "livecodebench": null,
+      "ifeval_or_ifbench": 53.5,
+      "long_context": 46.7,
+      "lmarena_elo": null,
+      "context_tokens": 256000,
+      "variant": "AA 'Gemma 4 31B (Non-reasoning)'",
+      "sources": [
+        "https://artificialanalysis.ai/models/gemma-4-31b"
+      ]
+    },
+    "zai-org/GLM-4.7-Flash": {
+      "aa_intelligence": null,
+      "aa_coding": null,
+      "gpqa": 58.1,
+      "livecodebench": null,
+      "ifeval_or_ifbench": 60.8,
+      "long_context": 41.7,
+      "lmarena_elo": 1350.7,
+      "context_tokens": 200000,
+      "variant": "AA 'GLM-4.7-Flash (Reasoning)'; AA tau2 98.8; see :non-reasoning entry; LMArena 'GLM-4.7-Flash'",
+      "sources": [
+        "https://artificialanalysis.ai/models/glm-4-7-flash",
+        "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset"
+      ]
+    },
+    "zai-org/GLM-4.7-Flash:non-reasoning": {
+      "aa_intelligence": null,
+      "aa_coding": null,
+      "gpqa": 45.2,
+      "livecodebench": null,
+      "ifeval_or_ifbench": 46.3,
+      "long_context": 20.3,
+      "lmarena_elo": null,
+      "context_tokens": 200000,
+      "variant": "AA 'GLM-4.7-Flash (Non-reasoning)'",
+      "sources": [
+        "https://artificialanalysis.ai/models/glm-4-7-flash"
+      ]
+    },
+    "zai-org/GLM-5.3-Flash": {
+      "aa_intelligence": 27.74,
+      "aa_coding": null,
+      "gpqa": 91.2,
+      "livecodebench": null,
+      "ifeval_or_ifbench": null,
+      "long_context": 80.0,
+      "lmarena_elo": 1471.7,
+      "context_tokens": 1000000,
+      "variant": "AA 'GLM-5.3-Flash (Max)' reasoning (only variant on AA; model default reasoning_effort=max); HF card benchmarks are image-only; LMArena 'GLM-5.3-Flash'",
+      "sources": [
+        "https://artificialanalysis.ai/models/glm-5-3-flash",
+        "https://huggingface.co/zai-org/GLM-5.3-Flash",
+        "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset"
+      ]
+    },
+    "qwen/qwen3.8-27b": {
+      "aa_intelligence": 20.11,
+      "aa_coding": null,
+      "gpqa": 90.5,
+      "livecodebench": 90.3,
+      "ifeval_or_ifbench": 79.5,
+      "long_context": 82.0,
+      "lmarena_elo": 1437.7,
+      "context_tokens": 262144,
+      "variant": "Thinking: AA 'Qwen3.8 27B (Xhigh)' for AA index/GPQA/LCR (AA Medium: idx 17.5, GPQA 84.5; Low: idx 15.7); LiveCodeBench v6 and IFBench from Qwen HF model card (vendor, thinking); LMArena 'Qwen3.8-27B' (mode unspecified)",
+      "sources": [
+        "https://artificialanalysis.ai/models/qwen3-8-27b",
+        "https://huggingface.co/Qwen/Qwen3.8-27B",
+        "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset"
+      ]
+    },
+    "qwen/qwen3.8-27b:non-thinking": {
+      "aa_intelligence": 10.03,
+      "aa_coding": null,
+      "gpqa": 81.8,
+      "livecodebench": null,
+      "ifeval_or_ifbench": null,
+      "long_context": 69.3,
+      "lmarena_elo": null,
+      "context_tokens": 262144,
+      "variant": "AA 'Qwen3.8 27B (Non-reasoning)'",
+      "sources": [
+        "https://artificialanalysis.ai/models/qwen3-8-27b",
+        "https://huggingface.co/Qwen/Qwen3.8-27B"
+      ]
+    },
+    "meta/llama-3.3-70b-instruct": {
+      "aa_intelligence": null,
+      "aa_coding": null,
+      "gpqa": 49.8,
+      "livecodebench": 28.8,
+      "ifeval_or_ifbench": 47.1,
+      "long_context": 15.7,
+      "lmarena_elo": 1274.3,
+      "context_tokens": 128000,
+      "variant": "AA 'Llama 3.3 Instruct 70B' (non-reasoning); IFBench; AA v5 index not reported; LMArena 'Llama 3.3 70B Instruct'",
+      "sources": [
+        "https://artificialanalysis.ai/models/llama-3-3-instruct-70b",
+        "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset"
+      ]
+    },
+    "meta/llama-4-scout-17b-16e-instruct": {
+      "aa_intelligence": null,
+      "aa_coding": null,
+      "gpqa": 58.7,
+      "livecodebench": 29.9,
+      "ifeval_or_ifbench": 39.5,
+      "long_context": 27.7,
+      "lmarena_elo": 1279.1,
+      "context_tokens": 10000000,
+      "variant": "AA 'Llama 4 Scout' (non-reasoning); context per AA (10M, providers often serve less); LMArena 'Llama 4 Scout 17B 16E Instruct'",
+      "sources": [
+        "https://artificialanalysis.ai/models/llama-4-scout",
+        "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset"
+      ]
+    },
+    "mistralai/mistral-small-3.1-24b-instruct": {
+      "aa_intelligence": null,
+      "aa_coding": null,
+      "gpqa": 45.4,
+      "livecodebench": 21.2,
+      "ifeval_or_ifbench": 29.9,
+      "long_context": 22.3,
+      "lmarena_elo": 1277.1,
+      "context_tokens": 128000,
+      "variant": "AA 'Mistral Small 3.1' (non-reasoning); vendor card GPQA Diamond 5-shot CoT 45.96; LMArena 'Mistral Small 3.1 24B Instruct (2503)'",
+      "sources": [
+        "https://artificialanalysis.ai/models/mistral-small-3-1",
+        "https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503",
+        "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset"
+      ]
+    },
+    "ibm-granite/granite-4.0-h-micro": {
+      "aa_intelligence": null,
+      "aa_coding": null,
+      "gpqa": 32.15,
+      "livecodebench": null,
+      "ifeval_or_ifbench": 84.32,
+      "long_context": null,
+      "lmarena_elo": null,
+      "context_tokens": 128000,
+      "variant": "Not on AA or LMArena (AA only has non-hybrid 'Granite 4.0 Micro': GPQA 33.6, IFBench 24.8, LCR 7). gpqa = IBM card 'GPQA 0-shot CoT' (not necessarily Diamond); ifeval_or_ifbench = IBM card IFEval average (IFEval, NOT IFBench - not comparable to others)",
+      "sources": [
+        "https://huggingface.co/ibm-granite/granite-4.0-h-micro",
+        "https://artificialanalysis.ai/models/granite-4-0-micro"
+      ]
+    },
+    "nvidia/nemotron-3-ultra-550b-a55b": {
+      "aa_intelligence": 11.76,
+      "aa_coding": null,
+      "gpqa": 86.7,
+      "livecodebench": null,
+      "ifeval_or_ifbench": 81.4,
+      "long_context": 79.3,
+      "lmarena_elo": 1445.6,
+      "context_tokens": 262144,
+      "variant": "AA 'Nemotron 3 Ultra 550B A55B (Reasoning)'; AA tau2 83.3; LMArena 'NVIDIA-Nemotron-3-Ultra-550B-A55B (NVFP4)'",
+      "sources": [
+        "https://artificialanalysis.ai/models/nemotron-3-ultra-550b-a55b",
+        "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset"
+      ]
+    },
+    "nvidia/nemotron-3.5-lightning": {
+      "aa_intelligence": 5.53,
+      "aa_coding": null,
+      "gpqa": 74.3,
+      "livecodebench": null,
+      "ifeval_or_ifbench": 72.88,
+      "long_context": 60.3,
+      "lmarena_elo": 1329.6,
+      "context_tokens": 1000000,
+      "variant": "AA 'Nemotron 3.5 Lightning' (reasoning) for index/GPQA/LCR; IFBench (loose) from NVIDIA NVFP4 card (vendor; card AA-LCR 49.19 vs AA 60.3); LMArena 'NVIDIA-Nemotron-3.5-Lightning-30B-A3B (NVFP4)'",
+      "sources": [
+        "https://artificialanalysis.ai/models/nemotron-3-5-lightning",
+        "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4",
+        "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset"
+      ]
+    },
+    "baidu/ernie-5.5-flash-preview": {
+      "aa_intelligence": 31.29,
+      "aa_coding": null,
+      "gpqa": null,
+      "livecodebench": null,
+      "ifeval_or_ifbench": null,
+      "long_context": 79.0,
+      "lmarena_elo": null,
+      "context_tokens": 1048576,
+      "variant": "AA 'ERNIE 5.5 Flash Preview' (reasoning) index only, no per-eval numbers on AA; long_context = AA-LCR v1.1 self-reported on Baidu HF card (highest reasoning setting); not on LMArena",
+      "sources": [
+        "https://artificialanalysis.ai/models/ernie-5-5-flash",
+        "https://huggingface.co/baidu/ERNIE-5.5-Flash-Preview"
+      ]
+    },
+    "deepseek-ai/DeepSeek-V4-Flash": {
+      "aa_intelligence": null,
+      "aa_coding": null,
+      "gpqa": 89.4,
+      "livecodebench": 91.6,
+      "ifeval_or_ifbench": 79.2,
+      "long_context": 74.3,
+      "lmarena_elo": 1424.8,
+      "context_tokens": 1000000,
+      "variant": "Preview release (HF repo = 'preview' card) = AA 'DeepSeek V4 Flash 0420 (Max)'; AA tau2 95.0; LiveCodeBench from DeepSeek HF card (V4-Flash Max); AA also lists newer 'V4 Flash 0731 (Max)': GPQA 90.8, LCR 79.7; LMArena 'DeepSeek-V4-Flash Preview (High)' (plain 'DeepSeek-V4-Flash' = 1431.8)",
+      "sources": [
+        "https://artificialanalysis.ai/models/deepseek-v4-flash-0420",
+        "https://artificialanalysis.ai/models/deepseek-v4-flash",
+        "https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash",
+        "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset"
+      ]
+    },
+    "deepseek-ai/DeepSeek-V4-Flash:non-reasoning": {
+      "aa_intelligence": null,
+      "aa_coding": null,
+      "gpqa": 71.6,
+      "livecodebench": 55.2,
+      "ifeval_or_ifbench": 47.2,
+      "long_context": 41.7,
+      "lmarena_elo": null,
+      "context_tokens": 1000000,
+      "variant": "AA 'DeepSeek V4 Flash 0420 (Non-reasoning)'; LiveCodeBench from DeepSeek HF card (V4-Flash Non-Think)",
+      "sources": [
+        "https://artificialanalysis.ai/models/deepseek-v4-flash-0420",
+        "https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash"
+      ]
+    },
+    "MiniMaxAI/MiniMax-M2.7": {
+      "aa_intelligence": null,
+      "aa_coding": null,
+      "gpqa": 87.4,
+      "livecodebench": null,
+      "ifeval_or_ifbench": 75.7,
+      "long_context": 78.3,
+      "lmarena_elo": 1404.6,
+      "context_tokens": 204800,
+      "variant": "AA 'MiniMax-M2.7' (reasoning-only model); AA tau2 84.8; AA v5 index not reported; LMArena 'MiniMax-M2.7'",
+      "sources": [
+        "https://artificialanalysis.ai/models/minimax-m2-7",
+        "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset"
+      ]
+    }
+  }
+}

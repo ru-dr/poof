@@ -1,0 +1,54 @@
+# poof on one vps: the go app, a private searxng, and a cloudflare tunnel.
+# nothing publishes a port; the only way in is through the tunnel.
+#   cp deploy/.env.example deploy/.env   # fill it in
+#   docker compose -f deploy/compose.yml up -d --build
+name: poof
+
+# small vps friendly: container logs rotate (never fill the disk) and each service has a memory ceiling
+x-logs: &logs
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
+services:
+  poof:
+    <<: *logs
+    mem_limit: 256m
+    build:
+      context: ..
+      args: { VERSION: "${VERSION:-0.1.0}" }
+    env_file: .env
+    # your own config: uncomment, and set POOF_CONFIG=/poof.yaml in .env
+    # volumes:
+    #   - ./poof.yaml:/poof.yaml:ro
+    environment:
+      SEARXNG_URL: http://searxng:8080
+      POOF_TRUST_CF: "1"   # every request arrives through cloudflare, so CF-Connecting-IP is trustworthy
+    depends_on: [searxng]
+    restart: unless-stopped
+    read_only: true
+    stop_grace_period: 90s   # a deploy waits for streaming answers to finish (poof drains for up to 80s)
+    security_opt: ["no-new-privileges:true"]
+
+  searxng:
+    <<: *logs
+    mem_limit: 768m
+    image: docker.io/searxng/searxng:2026.11.26-b5605b8f2   # the version poof was tested with; bump on purpose
+    environment:
+      SEARXNG_SECRET: ${SEARXNG_SECRET:?set SEARXNG_SECRET in deploy/.env}
+      SEARXNG_BASE_URL: http://searxng:8080/
+    volumes:
+      - ./searxng:/etc/searxng:rw
+    restart: unless-stopped
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETGID, SETUID]
+
+  cloudflared:
+    <<: *logs
+    mem_limit: 128m
+    image: docker.io/cloudflare/cloudflared:2026.11.2
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CF_TUNNEL_TOKEN:?set CF_TUNNEL_TOKEN in deploy/.env}
+    depends_on: [poof]
+    restart: unless-stopped

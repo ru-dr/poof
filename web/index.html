@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>poof</title>
+<meta name="description" content="private one-off finder. fast ai answers from the web, with sources. no accounts, no history, nothing saved.">
+<meta name="theme-color" content="#121211">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{{SITE_URL}}/">
+<meta property="og:title" content="poof">
+<meta property="og:description" content="private one-off finder. ask. answer. poof.">
+<meta property="og:image" content="{{SITE_URL}}/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="assets/fonts/lilex-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/atkinson-next-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header>
+  <div class="brand">poof <span>· private one-off finder</span></div>
+  <div class="tools">
+    <span class="net" id="net" hidden>offline</span>
+    <a class="chip fund" id="fund" href="#" hidden data-tip="help this project keep running" aria-label="monthly goal. help this project keep running">
+      <span class="k">goal</span>
+      <span class="meter" role="progressbar" aria-label="this month's funding" aria-valuemin="0" aria-valuemax="100" id="meter"></span>
+      <span id="fundtxt"></span>
+    </a>
+  </div>
+</header>
+
+<main id="scroll">
+  <noscript><p>poof needs javascript to stream answers. nothing it runs is third-party except a bot check.</p></noscript>
+  <div id="log"></div>
+</main>
+<div class="sr-only" id="announce" aria-live="polite"></div>
+
+<form id="form" autocomplete="off">
+  <button type="button" class="jump" id="jump" hidden>↓ latest</button>
+  <div id="ts"></div>
+  <div class="ctx" id="ctx" hidden><span class="ck">↳ following up on</span> <span class="cq"></span><button type="button" aria-label="stop following up">×</button></div>
+  <div class="examples" id="examples" hidden></div>
+  <div class="suggest" id="suggest" role="listbox" aria-label="commands" hidden></div>
+  <div class="prompt">
+    <label for="q"><span class="pmode" id="pmode" hidden></span>&gt;</label>
+    <textarea id="q" rows="1" role="combobox" aria-controls="suggest" aria-expanded="false" aria-autocomplete="list"
+      placeholder="ask anything…" maxlength="2000" autofocus spellcheck="false"></textarea>
+    <span class="hint">/ for commands</span>
+    <button type="button" class="go" id="go" aria-label="send">send</button>
+  </div>
+</form>
+
+<script src="assets/vendor/marked.min.js" defer></script>
+<script src="assets/vendor/purify.min.js" defer></script>
+<script src="assets/lib.js" defer></script>
+<script src="assets/app.js" defer></script>
+</body>
+</html>

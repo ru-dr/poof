@@ -1,0 +1,101 @@
+# private searxng for poof. only the poof container talks to it, never the internet.
+use_default_settings: true
+
+general:
+  instance_name: poof-search
+  # wikipedia, wikidata and openstreetmap refuse to run without a contact (sent in the user agent). the site, not an email
+  contact_url: false
+  enable_metrics: false
+
+server:
+  # secret_key comes from the SEARXNG_SECRET environment variable
+  limiter: false        # no public traffic reaches this instance
+  public_instance: false
+  image_proxy: false
+  method: GET
+
+search:
+  safe_search: 1
+  autocomplete: ""
+  formats:
+    - html
+    - json              # poof reads results as json
+
+outgoing:
+  request_timeout: 3.0
+  max_request_timeout: 5.0
+  pool_connections: 100
+  pool_maxsize: 20
+
+# news: these engines answered from a home connection in testing (2026-11-26); qwant is the one that dates results.
+# duckduckgo/google news suspend instances that query too often, bing and reuters failed.
+engines:
+# general web: from the server, duckduckgo answers with a captcha and google cse gets suspended for too many
+# requests (2026-11-27), so brave and bing carry general search, with startpage, mojeek and presearch beside them.
+# searxng merges whatever answers, and an engine that keeps failing is suspended on its own for a while.
+  - name: brave
+    disabled: false
+  - name: bing
+    disabled: false
+  - name: startpage
+    disabled: false
+  - name: mojeek
+    disabled: false
+  - name: presearch
+    disabled: false
+
+  - name: qwant news
+    disabled: false
+  - name: yahoo news
+    disabled: false
+  - name: startpage news
+    disabled: false
+  - name: mojeek news
+    disabled: false
+  - name: brave.news
+    timeout: 6.0
+  # torrents and tor: poof never asks for them, and they fail to load here
+  - name: ahmia
+    disabled: true
+    inactive: true
+  - name: torch
+    disabled: true
+    inactive: true
+  # books mode (/mode books, never chosen automatically). anna's archive stays off: ddos-guard answers server
+  # requests with a browser check, so the engine only ever gets that page back
+  - name: annas archive
+    disabled: true
+    inactive: true
+  - name: openlibrary
+    disabled: false
+    timeout: 8.0
+    categories: books    # its default includes general, which put book titles into ordinary web answers
+  # free-to-read books for books mode. internet archive: full texts anyone can open (lending-only and print-disabled
+  # collections are left out), most downloaded first; it also mirrors project gutenberg, whose own search blocks servers.
+  - name: internet archive books
+    engine: json_engine
+    shortcut: iabooks
+    categories: books
+    paging: false
+    timeout: 8.0
+    search_url: https://archive.org/advancedsearch.php?q=(title%3A({query})+OR+creator%3A({query}))+AND+mediatype%3Atexts+AND+-collection%3Ainlibrary+AND+-collection%3Aprintdisabled&fl[]=identifier&fl[]=title&fl[]=creator&fl[]=year&sort[]=downloads+desc&rows=8&output=json
+    results_query: response/docs
+    url_query: identifier
+    url_prefix: https://archive.org/details/
+    title_query: title
+    content_query: creator
+    disabled: false
+  # standard ebooks: carefully produced public-domain classics, free
+  - name: standard ebooks
+    engine: xpath
+    shortcut: stdeb
+    categories: books
+    paging: false
+    timeout: 8.0
+    search_url: https://standardebooks.org/ebooks?query={query}
+    results_xpath: //li[@typeof="schema:Book"]
+    url_xpath: ./p[not(@class)]/a/@href
+    title_xpath: ./p[not(@class)]/a/span
+    content_xpath: ./p[@class="author"]//span
+    disabled: false
+  # oapen and doab (open-access academic books) answer server requests with 403, so they are not here

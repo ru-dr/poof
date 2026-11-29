@@ -1,0 +1,29 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: gofmt
+        run: test -z "$(gofmt -l cmd internal *.go)" || (gofmt -l cmd internal *.go; exit 1)
+      - name: vet, go tests, ui tests
+        run: make test
+      - name: build
+        run: make build
+      - name: docker image builds
+        run: docker build -t poof:ci .
